@@ -1,0 +1,183 @@
+<main class="min-h-dvh flex flex-col justify-center bg-neutral-100 px-4 py-12 sm:px-6 lg:px-8">
+  <div class="mx-auto w-full max-w-md">
+    <!-- Identidad institucional -->
+    <header class="mb-8 text-center">
+      <div
+        class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-white shadow-sm"
+        aria-hidden="true"
+      >
+        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M12 21s-7-4.35-7-10a7 7 0 1 1 14 0c0 5.65-7 10-7 10Z"
+          />
+          <circle cx="12" cy="11" r="2.5" />
+        </svg>
+      </div>
+      <p class="text-xs font-semibold tracking-widest text-accent uppercase">
+        INNOVA · Plataforma de Emprendimientos
+      </p>
+      <h1 class="mt-2 text-2xl font-semibold tracking-tight text-neutral-900">
+        Panel Administrativo
+      </h1>
+      <p class="mt-1.5 text-sm text-neutral-600">
+        Inicia sesión con tu cuenta de administrador para gestionar la plataforma.
+      </p>
+    </header>
+
+    <!-- Tarjeta de formulario -->
+    <section
+      class="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm sm:p-8"
+      aria-labelledby="login-form-heading"
+    >
+      <h2 id="login-form-heading" class="visually-hidden">
+        Credenciales de acceso
+      </h2>
+
+      @if (authError(); as errorMessage) {
+        <div
+          role="alert"
+          class="mb-6 flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+        >
+          <svg
+            class="mt-0.5 h-4 w-4 shrink-0 text-red-600"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path
+              fill-rule="evenodd"
+              d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM8.28 7.22a.75.75 0 0 0-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 1 0 1.06 1.06L10 11.06l1.72 1.72a.75.75 0 1 0 1.06-1.06L11.06 10l1.72-1.72a.75.75 0 0 0-1.06-1.06L10 8.94 8.28 7.22Z"
+              clip-rule="evenodd"
+            />
+          </svg>
+          <span>{{ errorMessage }}</span>
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate class="space-y-5">
+        <!-- Correo electrónico -->
+        <div class="field-group">
+          <label for="correo" class="block text-sm font-medium text-neutral-800">
+            Correo electrónico
+          </label>
+          <input
+            #correoInput
+            id="correo"
+            name="correo"
+            type="email"
+            inputmode="email"
+            autocomplete="email"
+            required
+            formControlName="correo"
+            placeholder="admin@mapeo.local"
+            class="login-input mt-1.5 block w-full rounded-lg border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
+            [class.field-invalid]="correoInvalid()"
+            [attr.aria-invalid]="correoInvalid() ? 'true' : 'false'"
+            [attr.aria-describedby]="correoInvalid() ? 'correo-error' : null"
+            (blur)="onFieldBlur('correo')"
+            (input)="onFieldInput('correo')"
+          />
+          <p id="correo-error" class="error-msg mt-1.5 text-xs font-medium text-red-700">
+            @if (correoInvalid()) {
+              <span role="img" aria-label="Error" class="mr-1">⚠</span>
+              {{ correoErrorText() }}
+            }
+          </p>
+        </div>
+
+        <!-- Contraseña -->
+        <div class="field-group">
+          <label for="contrasena" class="block text-sm font-medium text-neutral-800">
+            Contraseña
+          </label>
+          <div class="relative mt-1.5">
+            <input
+              #contrasenaInput
+              id="contrasena"
+              name="contrasena"
+              [type]="showPassword() ? 'text' : 'password'"
+              autocomplete="current-password"
+              required
+              formControlName="contrasena"
+              placeholder="Ingresa tu contraseña"
+              class="login-input block w-full rounded-lg border border-neutral-300 bg-white py-2.5 pr-11 pl-3.5 text-sm text-neutral-900 placeholder:text-neutral-400 transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
+              [class.field-invalid]="contrasenaInvalid()"
+              [attr.aria-invalid]="contrasenaInvalid() ? 'true' : 'false'"
+              [attr.aria-describedby]="contrasenaInvalid() ? 'contrasena-error' : null"
+              (blur)="onFieldBlur('contrasena')"
+              (input)="onFieldInput('contrasena')"
+            />
+            <button
+              type="button"
+              (click)="togglePasswordVisibility()"
+              [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+              [attr.aria-pressed]="showPassword()"
+              class="absolute inset-y-0 right-0 flex items-center px-3 text-neutral-500 hover:text-neutral-700 focus-visible:rounded-r-lg"
+            >
+              @if (showPassword()) {
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18M10.58 10.58a2 2 0 0 0 2.83 2.83M9.88 5.09A9.77 9.77 0 0 1 12 4.86c4.48 0 8.27 2.94 9.54 7.14a9.83 9.83 0 0 1-3.17 4.74M6.61 6.61A9.85 9.85 0 0 0 2.46 12c1.27 4.2 5.06 7.14 9.54 7.14a9.73 9.73 0 0 0 3.39-.6" />
+                </svg>
+              } @else {
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.46 12C3.73 7.8 7.52 4.86 12 4.86s8.27 2.94 9.54 7.14c-1.27 4.2-5.06 7.14-9.54 7.14S3.73 16.2 2.46 12Z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              }
+            </button>
+          </div>
+          <p id="contrasena-error" class="error-msg mt-1.5 text-xs font-medium text-red-700">
+            @if (contrasenaInvalid()) {
+              <span role="img" aria-label="Error" class="mr-1">⚠</span>
+              {{ contrasenaErrorText() }}
+            }
+          </p>
+        </div>
+
+        <!-- Botón de envío -->
+        <button
+          type="submit"
+          [disabled]="isLoading()"
+          class="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-primary-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          @if (isLoading()) {
+            <svg
+              class="h-4 w-4 animate-spin"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <circle
+                class="opacity-25"
+                cx="12"
+                cy="12"
+                r="10"
+                stroke="currentColor"
+                stroke-width="4"
+              />
+              <path
+                class="opacity-75"
+                fill="currentColor"
+                d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4Z"
+              />
+            </svg>
+            <span>Iniciando sesión…</span>
+          } @else {
+            <span>Iniciar sesión</span>
+          }
+        </button>
+      </form>
+    </section>
+
+    <footer class="mt-6 text-center text-xs text-neutral-500">
+      Acceso restringido exclusivamente a administradores autorizados.
+    </footer>
+  </div>
+
+  <!-- Región aria-live única para anuncios de validación accesibles -->
+  <div class="visually-hidden" aria-live="polite" aria-atomic="true">
+    {{ liveAnnouncement() }}
+  </div>
+</main>

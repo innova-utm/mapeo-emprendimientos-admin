@@ -1,0 +1,233 @@
+<div class="min-h-dvh bg-neutral-50 text-neutral-900">
+  <!-- Sidebar fijo en escritorio -->
+  <aside
+    class="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-20 lg:flex lg:w-64 lg:flex-col lg:border-r lg:border-neutral-200 lg:bg-white"
+    aria-label="Navegación principal"
+  >
+    <div class="flex h-16 shrink-0 items-center gap-3 border-b border-neutral-200 px-5">
+      <div
+        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-white"
+        aria-hidden="true"
+      >
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M12 21s-7-4.35-7-10a7 7 0 1 1 14 0c0 5.65-7 10-7 10Z"
+          />
+          <circle cx="12" cy="11" r="2.5" />
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <p class="truncate text-sm font-semibold text-neutral-900">INNOVA Admin</p>
+        <p class="truncate text-xs text-neutral-500">Emprendimientos</p>
+      </div>
+    </div>
+
+    <nav class="flex-1 overflow-y-auto px-3 py-4" aria-label="Secciones del panel">
+      <ul class="space-y-1">
+        @for (item of navItems; track item.route) {
+          <li>
+            <a
+              [routerLink]="item.route"
+              routerLinkActive="bg-primary-50 text-primary font-semibold"
+              ariaCurrentWhenActive="page"
+              class="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
+            >
+              @switch (item.icon) {
+                @case ('dashboard') {
+                  <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <rect x="3" y="3" width="7" height="9" rx="1.5" />
+                    <rect x="14" y="3" width="7" height="5" rx="1.5" />
+                    <rect x="14" y="12" width="7" height="9" rx="1.5" />
+                    <rect x="3" y="16" width="7" height="5" rx="1.5" />
+                  </svg>
+                }
+                @case ('reportes') {
+                  <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+                  </svg>
+                }
+                @case ('emprendimientos') {
+                  <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 9.5 5 4h14l2 5.5M3 9.5h18M3 9.5V19a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V9.5M9 20v-6h6v6" />
+                  </svg>
+                }
+                @case ('categorias') {
+                  <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
+                  </svg>
+                }
+                @case ('documentos') {
+                  <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 2v6h6M8 13h8M8 17h5" />
+                  </svg>
+                }
+              }
+              <span>{{ item.label }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+
+    <div class="border-t border-neutral-200 p-4">
+      <p class="text-xs text-neutral-500">
+        Plataforma de Emprendimientos · Ecuador
+      </p>
+    </div>
+  </aside>
+
+  <!-- Menú deslizable accesible para pantallas pequeñas (<dialog> top-layer) -->
+  <dialog
+    #mobileDrawer
+    id="mobile-nav-drawer"
+    class="Drawer lg:hidden"
+    aria-label="Menú de navegación principal"
+    (click)="onDrawerClick($event)"
+    (cancel)="onDrawerCancel($event)"
+  >
+    <div #drawerScroller class="Drawer-scroller">
+      <nav #drawerSheet class="Drawer-sheet border-r border-neutral-200 bg-white text-neutral-900">
+        <div class="flex h-16 items-center justify-between border-b border-neutral-200 px-4">
+          <div class="flex items-center gap-2.5">
+            <div
+              class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-white"
+              aria-hidden="true"
+            >
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M12 21s-7-4.35-7-10a7 7 0 1 1 14 0c0 5.65-7 10-7 10Z"
+                />
+                <circle cx="12" cy="11" r="2.5" />
+              </svg>
+            </div>
+            <span class="text-sm font-semibold text-neutral-900">INNOVA Admin</span>
+          </div>
+          <button
+            type="button"
+            autofocus
+            (click)="closeDrawer()"
+            aria-label="Cerrar menú de navegación"
+            class="rounded-lg p-2 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800"
+          >
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <ul class="space-y-1 overflow-y-auto px-3 py-4">
+          @for (item of navItems; track item.route) {
+            <li>
+              <a
+                [routerLink]="item.route"
+                routerLinkActive="bg-primary-50 text-primary font-semibold"
+                ariaCurrentWhenActive="page"
+                (click)="closeDrawer()"
+                class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
+              >
+                @switch (item.icon) {
+                  @case ('dashboard') {
+                    <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                      <rect x="3" y="3" width="7" height="9" rx="1.5" />
+                      <rect x="14" y="3" width="7" height="5" rx="1.5" />
+                      <rect x="14" y="12" width="7" height="9" rx="1.5" />
+                      <rect x="3" y="16" width="7" height="5" rx="1.5" />
+                    </svg>
+                  }
+                  @case ('reportes') {
+                    <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+                    </svg>
+                  }
+                  @case ('emprendimientos') {
+                    <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 9.5 5 4h14l2 5.5M3 9.5h18M3 9.5V19a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V9.5M9 20v-6h6v6" />
+                    </svg>
+                  }
+                  @case ('categorias') {
+                    <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
+                    </svg>
+                  }
+                  @case ('documentos') {
+                    <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M14 2v6h6M8 13h8M8 17h5" />
+                    </svg>
+                  }
+                }
+                <span>{{ item.label }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+      </nav>
+    </div>
+  </dialog>
+
+  <!-- Contenedor principal (Header + Contenido) -->
+  <div class="flex min-h-dvh flex-col lg:pl-64">
+    <header class="sticky top-0 z-10 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-neutral-200 bg-white px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          (click)="openDrawer()"
+          aria-label="Abrir menú de navegación"
+          aria-controls="mobile-nav-drawer"
+          [attr.aria-expanded]="drawerOpen()"
+          class="rounded-lg p-2 text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 lg:hidden"
+        >
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <span class="text-sm font-medium text-neutral-600">
+          Panel Administrativo
+        </span>
+      </div>
+
+      <div class="flex items-center gap-3 sm:gap-4">
+        <div class="flex items-center gap-2.5">
+          <div
+            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-50 text-xs font-semibold text-accent"
+            aria-hidden="true"
+          >
+            {{ userInitials() }}
+          </div>
+          <div class="hidden text-right sm:block">
+            <p class="text-sm leading-tight font-medium text-neutral-900">
+              {{ displayName() }}
+            </p>
+            @if (currentUser()?.correo; as correo) {
+              <p class="text-xs leading-tight text-neutral-500">
+                {{ correo }}
+              </p>
+            }
+          </div>
+        </div>
+
+        <button
+          type="button"
+          (click)="logout()"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 transition-colors hover:border-neutral-400 hover:bg-neutral-50 hover:text-neutral-900"
+        >
+          <svg class="h-4 w-4 text-neutral-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
+          </svg>
+          <span>Cerrar sesión</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 px-4 py-6 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-7xl">
+        <router-outlet />
+      </div>
+    </main>
+  </div>
+</div>

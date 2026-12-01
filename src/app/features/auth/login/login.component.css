@@ -1,0 +1,18 @@
+/* Validación visual solo tras interacción mediante :user-invalid + respaldo .field-invalid */
+:is(.login-input:user-invalid, .login-input.field-invalid) {
+  border-color: #dc2626;
+  background-color: #fef2f2;
+}
+
+:is(.login-input:user-invalid, .login-input.field-invalid):focus {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgb(220 38 38 / 0.15);
+}
+
+.login-input:user-valid {
+  border-color: #1E6F5C;
+}
+
+.error-msg:empty {
+  display: none;
+}

@@ -1,1 +1,63 @@
-/* You can add global styles to this file, and also import other style files */
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #175E7A;
+  --color-primary-50: #f0f7fa;
+  --color-primary-100: #daeef5;
+  --color-primary-200: #b8dce9;
+  --color-primary-300: #87c2d8;
+  --color-primary-400: #4fa0bf;
+  --color-primary-500: #3183a3;
+  --color-primary-600: #175E7A;
+  --color-primary-700: #134d64;
+  --color-primary-800: #124053;
+  --color-primary-900: #123646;
+  --color-primary-950: #0b222d;
+
+  --color-accent: #1E6F5C;
+  --color-accent-50: #f0faf7;
+  --color-accent-100: #d8f2ea;
+  --color-accent-200: #b2e4d5;
+  --color-accent-300: #7eceb9;
+  --color-accent-400: #4ab299;
+  --color-accent-500: #2b947c;
+  --color-accent-600: #1E6F5C;
+  --color-accent-700: #195b4c;
+  --color-accent-800: #17493e;
+  --color-accent-900: #153c34;
+  --color-accent-950: #0a221d;
+}
+
+@layer base {
+  html {
+    font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+      Helvetica, Arial, sans-serif;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+/* Visually hidden utility keeping content in the accessibility tree */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Registered custom property for scroll-driven drawer backdrop interpolation (must be top-level) */
+@supports (animation-timeline: scroll()) {
+  @property --drawer-backdrop {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+  }
+}
