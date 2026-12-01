@@ -5,10 +5,14 @@ import { environment } from '../../../environments/environment';
 import {
   CantonResponseDto,
   CategoriaCatalogoDto,
+  CreateCategoriaAdminDto,
   ProvinciaResponseDto,
+  UpdateCategoriaAdminDto,
 } from '../models/admin.models';
 
-/** Catálogos y geografía (solo lectura, para filtros). */
+export type TipoCategoriaCatalogo = 'emprendimiento' | 'producto';
+
+/** Catálogos, geografía y administración de categorías. */
 @Injectable({ providedIn: 'root' })
 export class CatalogosService {
   private readonly http = inject(HttpClient);
@@ -16,6 +20,28 @@ export class CatalogosService {
 
   getCategorias(): Observable<CategoriaCatalogoDto[]> {
     return this.http.get<CategoriaCatalogoDto[]>(`${this.api}/catalogos/categorias-emprendimiento`);
+  }
+
+  getCategoriasPorTipo(tipo: TipoCategoriaCatalogo): Observable<CategoriaCatalogoDto[]> {
+    const segment = tipo === 'emprendimiento' ? 'categorias-emprendimiento' : 'categorias-producto';
+    return this.http.get<CategoriaCatalogoDto[]>(`${this.api}/catalogos/${segment}`);
+  }
+
+  crearCategoria(
+    tipo: TipoCategoriaCatalogo,
+    body: CreateCategoriaAdminDto,
+  ): Observable<CategoriaCatalogoDto> {
+    const segment = tipo === 'emprendimiento' ? 'categorias-emprendimiento' : 'categorias-producto';
+    return this.http.post<CategoriaCatalogoDto>(`${this.api}/admin/${segment}`, body);
+  }
+
+  actualizarCategoria(
+    tipo: TipoCategoriaCatalogo,
+    id: string,
+    body: UpdateCategoriaAdminDto,
+  ): Observable<CategoriaCatalogoDto> {
+    const segment = tipo === 'emprendimiento' ? 'categorias-emprendimiento' : 'categorias-producto';
+    return this.http.patch<CategoriaCatalogoDto>(`${this.api}/admin/${segment}/${id}`, body);
   }
 
   getProvincias(): Observable<ProvinciaResponseDto[]> {

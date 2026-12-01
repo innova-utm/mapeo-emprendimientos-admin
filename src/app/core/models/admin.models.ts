@@ -169,11 +169,61 @@ export interface ModeracionResponseDto {
 }
 
 // ── Catálogos y geografía ───────────────────────────────────────────────
+export const ESTADOS_CATALOGO = ['activo', 'inactivo'] as const;
+export type EstadoCatalogo = (typeof ESTADOS_CATALOGO)[number];
+
 export interface CategoriaCatalogoDto {
   id: string;
   nombre: string;
   descripcion: string | null;
-  estado: 'activo' | 'inactivo';
+  estado: EstadoCatalogo;
+}
+
+export interface CreateCategoriaAdminDto {
+  /** máx. 100 */
+  nombre: string;
+  /** máx. 500 */
+  descripcion?: string;
+  estado?: EstadoCatalogo;
+}
+
+export interface UpdateCategoriaAdminDto {
+  /** máx. 100 */
+  nombre?: string;
+  /** máx. 500 */
+  descripcion?: string | null;
+  estado?: EstadoCatalogo;
+}
+
+export interface DocumentoLegalDto {
+  id: string;
+  nombre: string;
+  tipo: string;
+  version: string;
+  contenidoUrl: string;
+  estado: EstadoCatalogo;
+  fechaPublicacion: string | null;
+}
+
+export interface CreateDocumentoLegalAdminDto {
+  /** máx. 150 */
+  nombre: string;
+  /** máx. 50 */
+  tipo: string;
+  /** máx. 30 */
+  version: string;
+  contenidoUrl: string;
+  estado?: EstadoCatalogo;
+  /** ISO 8601 UTC. Si se omite y estado es activo, el backend usa NOW(). */
+  fechaPublicacion?: string;
+}
+
+export interface UpdateDocumentoLegalAdminDto {
+  /** máx. 150 */
+  nombre?: string;
+  contenidoUrl?: string;
+  estado?: EstadoCatalogo;
+  fechaPublicacion?: string | null;
 }
 
 export interface ProvinciaResponseDto {
@@ -237,4 +287,14 @@ export const ESTADO_EMPRENDIMIENTO_CLASS: Record<EstadoEmprendimiento, string> =
   activo: 'bg-emerald-50 text-emerald-800 ring-emerald-600/20',
   inactivo: 'bg-neutral-100 text-neutral-700 ring-neutral-500/20',
   suspendido: 'bg-red-50 text-red-800 ring-red-600/20',
+};
+
+export const ESTADO_CATALOGO_LABEL: Record<EstadoCatalogo, string> = {
+  activo: 'Activo',
+  inactivo: 'Inactivo',
+};
+
+export const ESTADO_CATALOGO_CLASS: Record<EstadoCatalogo, string> = {
+  activo: 'bg-emerald-50 text-emerald-800 ring-emerald-600/20',
+  inactivo: 'bg-neutral-100 text-neutral-700 ring-neutral-500/20',
 };
