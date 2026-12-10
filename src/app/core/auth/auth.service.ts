@@ -14,6 +14,14 @@ import {
 } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
+  CambiarContrasenaAdminDto,
+  ConfirmarCorreoDto,
+  MensajeAuthDto,
+  RecuperarContrasenaAdminDto,
+  RestablecerContrasenaAdminDto,
+  VerificacionCorreoSolicitadaDto,
+} from '../models/admin.models';
+import {
   ADMIN_ROLE,
   AdminLoginDto,
   RefreshDto,
@@ -160,6 +168,45 @@ export class AuthService {
     );
 
     return this.profileHydration$;
+  }
+
+  cambiarContrasena(body: CambiarContrasenaAdminDto): Observable<MensajeAuthDto> {
+    return this.http.patch<MensajeAuthDto>(`${this.apiUrl}/auth/admin/cambiar-contrasena`, body);
+  }
+
+  recuperarContrasena(body: RecuperarContrasenaAdminDto): Observable<MensajeAuthDto> {
+    return this.http.post<MensajeAuthDto>(`${this.apiUrl}/auth/admin/recuperar-contrasena`, {
+      correo: body.correo.trim(),
+    });
+  }
+
+  restablecerContrasena(body: RestablecerContrasenaAdminDto): Observable<MensajeAuthDto> {
+    return this.http.post<MensajeAuthDto>(`${this.apiUrl}/auth/admin/restablecer-contrasena`, {
+      correo: body.correo.trim(),
+      codigo: body.codigo.trim(),
+      nuevaContrasena: body.nuevaContrasena,
+    });
+  }
+
+  solicitarVerificacionCorreo(): Observable<VerificacionCorreoSolicitadaDto> {
+    return this.http.post<VerificacionCorreoSolicitadaDto>(
+      `${this.apiUrl}/usuarios/correo/solicitar-verificacion`,
+      {},
+    );
+  }
+
+  confirmarCorreo(body: ConfirmarCorreoDto): Observable<UsuarioPerfilDto> {
+    return this.http
+      .post<UsuarioPerfilDto>(`${this.apiUrl}/usuarios/correo/confirmar`, {
+        codigo: body.codigo.trim(),
+      })
+      .pipe(
+        tap((profile) => {
+          if (profile.rol === ADMIN_ROLE) {
+            this._currentUser.set(profile);
+          }
+        }),
+      );
   }
 
   logout(): void {

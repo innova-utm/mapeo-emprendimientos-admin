@@ -11,10 +11,11 @@ import {
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
+import { RecuperarContrasenaDialogComponent } from './recuperar-contrasena-dialog.component';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RecuperarContrasenaDialogComponent],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -26,6 +27,7 @@ export class LoginComponent implements OnDestroy {
 
   private readonly correoInput = viewChild<ElementRef<HTMLInputElement>>('correoInput');
   private readonly contrasenaInput = viewChild<ElementRef<HTMLInputElement>>('contrasenaInput');
+  private readonly recuperarDialog = viewChild.required(RecuperarContrasenaDialogComponent);
 
   protected readonly isLoading = this.authService.isLoading;
   protected readonly showPassword = signal(false);
@@ -51,6 +53,18 @@ export class LoginComponent implements OnDestroy {
 
   protected togglePasswordVisibility(): void {
     this.showPassword.update((visible) => !visible);
+  }
+
+  protected openRecuperarContrasena(): void {
+    this.recuperarDialog().open(this.form.controls.correo.value);
+  }
+
+  protected onPasswordRecovered(correo: string): void {
+    if (correo) {
+      this.form.controls.correo.setValue(correo);
+      this.form.controls.contrasena.setValue('');
+      this.contrasenaInput()?.nativeElement.focus();
+    }
   }
 
   protected onFieldBlur(field: 'correo' | 'contrasena'): void {

@@ -46,3 +46,29 @@ export function formatFechaEcuador(iso: string | null | undefined): string {
   const date = new Date(iso);
   return Number.isNaN(date.getTime()) ? '—' : guayaquilFormatter.format(date);
 }
+
+const usdFormatter = new Intl.NumberFormat('es-EC', {
+  style: 'currency',
+  currency: 'USD',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+/** Formatea un monto numérico en USD (es-EC). */
+export function formatUsd(amount: number | null | undefined): string {
+  if (amount === null || amount === undefined || Number.isNaN(amount)) return '—';
+  return usdFormatter.format(amount);
+}
+
+/** Resuelve rutas relativas de medios (ej. `/uploads/...`) contra el origen de `apiUrl`. */
+export function resolveMediaUrl(url: string | null | undefined, apiUrl: string): string {
+  if (!url) return '';
+  const trimmed = url.trim();
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  try {
+    const origin = new URL(apiUrl).origin;
+    return `${origin}${trimmed.startsWith('/') ? '' : '/'}${trimmed}`;
+  } catch {
+    return trimmed;
+  }
+}

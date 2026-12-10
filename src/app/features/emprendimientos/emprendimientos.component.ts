@@ -17,12 +17,13 @@ import { EmprendimientosAdminService } from '../../core/services/emprendimientos
 import { ToastService } from '../../core/services/toast.service';
 import { ModeracionDialogComponent } from '../../shared/moderacion/moderacion-dialog.component';
 import { PaginationComponent } from '../../shared/pagination/pagination.component';
+import { EmprendimientoDetalleDialogComponent } from './emprendimiento-detalle-dialog.component';
 
 const LIMIT = 12;
 
 @Component({
   selector: 'app-emprendimientos',
-  imports: [PaginationComponent, ModeracionDialogComponent],
+  imports: [PaginationComponent, ModeracionDialogComponent, EmprendimientoDetalleDialogComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section aria-labelledby="emp-title" class="space-y-5">
@@ -133,11 +134,18 @@ const LIMIT = 12;
                         <span class="block text-xs text-neutral-500">{{ e.telefonoWhatsapp }}</span>
                       </td>
                       <td class="px-3 py-3 whitespace-nowrap text-neutral-600" data-label="Creado">{{ fecha(e.fechaCreacion) }}</td>
-                      <td class="px-3 py-3 text-right whitespace-nowrap">
+                      <td class="px-3 py-3 text-right whitespace-nowrap" data-label="Acciones">
+                        <button
+                          type="button"
+                          (click)="verDetalle(e)"
+                          class="rounded-lg border border-neutral-300 bg-white px-2.5 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
+                        >
+                          Ver detalle
+                        </button>
                         @if (e.estado === 'suspendido') {
-                          <button type="button" (click)="abrir(e, 'reactivacion')" class="rounded-lg bg-accent px-2.5 py-1 text-xs font-medium text-white hover:bg-accent-700">Reactivar</button>
+                          <button type="button" (click)="abrir(e, 'reactivacion')" class="ml-1 rounded-lg bg-accent px-2.5 py-1 text-xs font-medium text-white hover:bg-accent-700">Reactivar</button>
                         } @else {
-                          <button type="button" (click)="abrir(e, 'advertencia')" class="rounded-lg border border-amber-300 px-2.5 py-1 text-xs font-medium text-amber-800 hover:bg-amber-50">Advertir</button>
+                          <button type="button" (click)="abrir(e, 'advertencia')" class="ml-1 rounded-lg border border-amber-300 px-2.5 py-1 text-xs font-medium text-amber-800 hover:bg-amber-50">Advertir</button>
                           <button type="button" (click)="abrir(e, 'suspension')" class="ml-1 rounded-lg bg-red-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-red-700">Suspender</button>
                         }
                       </td>
@@ -153,6 +161,7 @@ const LIMIT = 12;
     </section>
 
     <app-moderacion-dialog (moderated)="load()" />
+    <app-emprendimiento-detalle-dialog />
   `,
 })
 export class EmprendimientosComponent {
@@ -160,6 +169,7 @@ export class EmprendimientosComponent {
   private readonly catalogos = inject(CatalogosService);
   private readonly toast = inject(ToastService);
   private readonly moderacion = viewChild.required(ModeracionDialogComponent);
+  private readonly detalleDialog = viewChild.required(EmprendimientoDetalleDialogComponent);
 
   protected readonly estados = ESTADOS_EMPRENDIMIENTO;
   protected readonly estadoLabel = ESTADO_EMPRENDIMIENTO_LABEL;
@@ -262,6 +272,10 @@ export class EmprendimientosComponent {
           this.loading.set(false);
         },
       });
+  }
+
+  protected verDetalle(e: EmprendimientoAdminItemDto): void {
+    this.detalleDialog().open(e.id, e.nombre);
   }
 
   protected abrir(e: EmprendimientoAdminItemDto, accion: AccionModeracion): void {

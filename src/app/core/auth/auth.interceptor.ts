@@ -10,7 +10,12 @@ import { AuthService } from './auth.service';
 
 const RETRIED_AFTER_REFRESH = new HttpContextToken<boolean>(() => false);
 
-const EXCLUDED_AUTH_PATHS = ['/auth/admin/login', '/auth/refresh'] as const;
+const EXCLUDED_AUTH_PATHS = [
+  '/auth/admin/login',
+  '/auth/refresh',
+  '/auth/admin/recuperar-contrasena',
+  '/auth/admin/restablecer-contrasena',
+] as const;
 
 function isExcludedAuthEndpoint(url: string): boolean {
   return EXCLUDED_AUTH_PATHS.some((path) => url.startsWith(`${environment.apiUrl}${path}`));

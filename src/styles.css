@@ -62,7 +62,7 @@
   }
 }
 
-/* Diálogos modales nativos (<dialog>) */
+/* Diï¿½logos modales nativos (<dialog>) */
 dialog.app-dialog {
   margin: auto;
   width: min(36rem, calc(100dvw - 2rem));
@@ -73,6 +73,9 @@ dialog.app-dialog {
   background: white;
   color: var(--color-neutral-900);
   box-shadow: 0 20px 50px -12px rgb(0 0 0 / 0.35);
+}
+dialog.app-dialog.app-dialog-lg {
+  width: min(56rem, calc(100dvw - 2rem));
 }
 dialog.app-dialog:modal {
   overscroll-behavior: contain;

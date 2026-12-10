@@ -27,13 +27,14 @@ import { ReportesAdminService } from '../../core/services/reportes-admin.service
 import { ToastService } from '../../core/services/toast.service';
 import { PaginationComponent } from '../../shared/pagination/pagination.component';
 import { ModeracionDialogComponent } from '../../shared/moderacion/moderacion-dialog.component';
+import { PedidoDetalleDialogComponent } from './pedido-detalle-dialog.component';
 
 const LIMIT = 12;
 const MAX_RESOLUCION = 2000;
 
 @Component({
   selector: 'app-reportes',
-  imports: [PaginationComponent, ModeracionDialogComponent],
+  imports: [PaginationComponent, ModeracionDialogComponent, PedidoDetalleDialogComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section aria-labelledby="reportes-title" class="space-y-5">
@@ -179,7 +180,19 @@ const MAX_RESOLUCION = 2000;
             <dd><span class="inline-flex rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset" [class]="motivoClass[r.motivo]">{{ motivoLabel[r.motivo] }}</span></dd>
             <dt class="text-neutral-500">Emprendimiento</dt>
             <dd><span class="inline-flex rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset" [class]="empClass[r.emprendimientoEstado]">{{ empLabel[r.emprendimientoEstado] }}</span></dd>
-            @if (r.pedidoId) { <dt class="text-neutral-500">Pedido</dt><dd class="font-mono text-xs break-all">{{ r.pedidoId }}</dd> }
+            @if (r.pedidoId; as pedidoId) {
+              <dt class="text-neutral-500">Pedido</dt>
+              <dd class="flex flex-wrap items-center gap-2">
+                <span class="font-mono text-xs break-all text-neutral-700">{{ pedidoId }}</span>
+                <button
+                  type="button"
+                  (click)="verPedido(pedidoId)"
+                  class="rounded-md border border-primary/30 bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary hover:bg-primary-100"
+                >
+                  Ver pedido
+                </button>
+              </dd>
+            }
             <dt class="text-neutral-500">Descripción</dt>
             <dd class="whitespace-pre-line wrap-anywhere">{{ r.descripcion }}</dd>
             @if (r.fechaResolucion) { <dt class="text-neutral-500">Resuelto</dt><dd>{{ fecha(r.fechaResolucion) }}</dd> }
@@ -233,6 +246,7 @@ const MAX_RESOLUCION = 2000;
     </dialog>
 
     <app-moderacion-dialog (moderated)="load()" />
+    <app-pedido-detalle-dialog />
   `,
 })
 export class ReportesComponent {
@@ -241,6 +255,7 @@ export class ReportesComponent {
   private readonly injector = inject(Injector);
   private readonly detalleDialog = viewChild.required<ElementRef<HTMLDialogElement>>('detalleDialog');
   private readonly moderacion = viewChild.required(ModeracionDialogComponent);
+  private readonly pedidoDialog = viewChild.required(PedidoDetalleDialogComponent);
 
   protected readonly estados = ESTADOS_REPORTE;
   protected readonly motivos = MOTIVOS_REPORTE;
@@ -358,6 +373,10 @@ export class ReportesComponent {
           this.toast.error(extractErrorMessage(err, 'No se pudo actualizar el reporte.'));
         },
       });
+  }
+
+  protected verPedido(pedidoId: string): void {
+    this.pedidoDialog().open(pedidoId);
   }
 
   /** Atajo: moderar el emprendimiento precargando emprendimientoId y reporteId. */

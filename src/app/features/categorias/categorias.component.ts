@@ -98,18 +98,34 @@ const TABS: readonly TabDef[] = [
         >
           <div class="space-y-4">
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div class="relative flex-1 sm:max-w-sm">
-                <label [for]="'search-' + tab.key" class="visually-hidden">
-                  Buscar {{ tab.label.toLowerCase() }} por nombre
-                </label>
-                <input
-                  [id]="'search-' + tab.key"
-                  type="search"
-                  placeholder="Buscar por nombre…"
-                  [value]="searchFor(tab.key)"
-                  (input)="setSearch(tab.key, $any($event.target).value)"
-                  class="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm focus:border-primary"
-                />
+              <div class="flex flex-1 flex-wrap items-center gap-2">
+                <div class="relative flex-1 sm:max-w-xs">
+                  <label [for]="'search-' + tab.key" class="visually-hidden">
+                    Buscar {{ tab.label.toLowerCase() }} por nombre
+                  </label>
+                  <input
+                    [id]="'search-' + tab.key"
+                    type="search"
+                    placeholder="Buscar por nombre…"
+                    [value]="searchFor(tab.key)"
+                    (input)="setSearch(tab.key, $any($event.target).value)"
+                    class="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm focus:border-primary"
+                  />
+                </div>
+                <div>
+                  <label [for]="'estado-' + tab.key" class="visually-hidden">
+                    Filtrar {{ tab.label.toLowerCase() }} por estado
+                  </label>
+                  <select
+                    [id]="'estado-' + tab.key"
+                    (change)="setEstadoFiltro(tab.key, $any($event.target).value)"
+                    class="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-700 focus:border-primary"
+                  >
+                    <option value="" [selected]="estadoFiltroFor(tab.key) === ''">Estado: Todos</option>
+                    <option value="activo" [selected]="estadoFiltroFor(tab.key) === 'activo'">Activos</option>
+                    <option value="inactivo" [selected]="estadoFiltroFor(tab.key) === 'inactivo'">Inactivos</option>
+                  </select>
+                </div>
               </div>
 
               <div class="flex items-center gap-2">
@@ -151,7 +167,11 @@ const TABS: readonly TabDef[] = [
                 @let total = itemsFor(tab.key).length;
                 @if (total === 0 && !errorFor(tab.key)) {
                   <div class="rounded-xl border border-dashed border-neutral-300 bg-white p-10 text-center text-sm text-neutral-600">
-                    No hay categorías registradas todavía.
+                    {{
+                      estadoFiltroFor(tab.key)
+                        ? 'No hay categorías que coincidan con el estado seleccionado.'
+                        : 'No hay categorías registradas todavía.'
+                    }}
                   </div>
                 } @else if (filtered.length === 0 && total > 0) {
                   <div class="rounded-xl border border-dashed border-neutral-300 bg-white p-10 text-center text-sm text-neutral-600">
@@ -258,6 +278,8 @@ export class CategoriasComponent implements OnInit {
   private readonly prodError = signal<string | null>(null);
   private readonly empSearch = signal('');
   private readonly prodSearch = signal('');
+  private readonly empEstado = signal<EstadoCatalogo | ''>('');
+  private readonly prodEstado = signal<EstadoCatalogo | ''>('');
 
   private readonly empFiltered = computed(() => filterByNombre(this.empItems(), this.empSearch()));
   private readonly prodFiltered = computed(() =>
@@ -317,15 +339,27 @@ export class CategoriasComponent implements OnInit {
     else this.prodSearch.set(value);
   }
 
+  protected estadoFiltroFor(tipo: TipoCategoriaCatalogo): EstadoCatalogo | '' {
+    return tipo === 'emprendimiento' ? this.empEstado() : this.prodEstado();
+  }
+
+  protected setEstadoFiltro(tipo: TipoCategoriaCatalogo, value: string): void {
+    const filtro = value as EstadoCatalogo | '';
+    if (tipo === 'emprendimiento') this.empEstado.set(filtro);
+    else this.prodEstado.set(filtro);
+    this.loadTipo(tipo);
+  }
+
   protected loadTipo(tipo: TipoCategoriaCatalogo): void {
     const loadingSig = tipo === 'emprendimiento' ? this.empLoading : this.prodLoading;
     const errorSig = tipo === 'emprendimiento' ? this.empError : this.prodError;
     const itemsSig = tipo === 'emprendimiento' ? this.empItems : this.prodItems;
+    const estadoFiltro = this.estadoFiltroFor(tipo) || undefined;
 
     loadingSig.set(true);
     errorSig.set(null);
 
-    this.api.getCategoriasPorTipo(tipo).subscribe({
+    this.api.getCategoriasPorTipo(tipo, estadoFiltro).subscribe({
       next: (list) => {
         itemsSig.set(list);
         loadingSig.set(false);
@@ -377,7 +411,11 @@ export class CategoriasComponent implements OnInit {
 
   private upsertItem(tipo: TipoCategoriaCatalogo, item: CategoriaCatalogoDto): void {
     const itemsSig = tipo === 'emprendimiento' ? this.empItems : this.prodItems;
+    const filtro = this.estadoFiltroFor(tipo);
     itemsSig.update((list) => {
+      if (filtro && item.estado !== filtro) {
+        return list.filter((c) => c.id !== item.id);
+      }
       const idx = list.findIndex((c) => c.id === item.id);
       const next = idx >= 0 ? list.map((c) => (c.id === item.id ? item : c)) : [...list, item];
       return [...next].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));

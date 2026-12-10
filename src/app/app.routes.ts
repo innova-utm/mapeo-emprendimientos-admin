@@ -41,6 +41,12 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'resenas',
+        title: 'Reseñas — INNOVA Admin',
+        loadComponent: () =>
+          import('./features/resenas/resenas.component').then((m) => m.ResenasComponent),
+      },
+      {
         path: 'categorias',
         title: 'Categorías — INNOVA Admin',
         loadComponent: () =>
@@ -53,6 +59,12 @@ export const routes: Routes = [
           import('./features/documentos-legales/documentos-legales.component').then(
             (m) => m.DocumentosLegalesComponent,
           ),
+      },
+      {
+        path: 'usuarios',
+        title: 'Usuarios — INNOVA Admin',
+        loadComponent: () =>
+          import('./features/usuarios/usuarios.component').then((m) => m.UsuariosComponent),
       },
     ],
   },

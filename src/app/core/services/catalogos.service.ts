@@ -6,9 +6,11 @@ import {
   CantonResponseDto,
   CategoriaCatalogoDto,
   CreateCategoriaAdminDto,
+  EstadoCatalogo,
   ProvinciaResponseDto,
   UpdateCategoriaAdminDto,
 } from '../models/admin.models';
+import { buildParams } from './admin-api.util';
 
 export type TipoCategoriaCatalogo = 'emprendimiento' | 'producto';
 
@@ -22,9 +24,14 @@ export class CatalogosService {
     return this.http.get<CategoriaCatalogoDto[]>(`${this.api}/catalogos/categorias-emprendimiento`);
   }
 
-  getCategoriasPorTipo(tipo: TipoCategoriaCatalogo): Observable<CategoriaCatalogoDto[]> {
+  getCategoriasPorTipo(
+    tipo: TipoCategoriaCatalogo,
+    estado?: EstadoCatalogo,
+  ): Observable<CategoriaCatalogoDto[]> {
     const segment = tipo === 'emprendimiento' ? 'categorias-emprendimiento' : 'categorias-producto';
-    return this.http.get<CategoriaCatalogoDto[]>(`${this.api}/catalogos/${segment}`);
+    return this.http.get<CategoriaCatalogoDto[]>(`${this.api}/admin/${segment}`, {
+      params: buildParams({ estado }),
+    });
   }
 
   crearCategoria(

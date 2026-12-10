@@ -169,6 +169,16 @@
           }
         </button>
       </form>
+
+      <div class="mt-4 text-center">
+        <button
+          type="button"
+          (click)="openRecuperarContrasena()"
+          class="text-xs font-medium text-neutral-600 underline-offset-4 transition-colors hover:text-primary hover:underline"
+        >
+          ¿Olvidaste tu contraseña?
+        </button>
+      </div>
     </section>
 
     <footer class="mt-6 text-center text-xs text-neutral-500">
@@ -180,4 +190,6 @@
   <div class="visually-hidden" aria-live="polite" aria-atomic="true">
     {{ liveAnnouncement() }}
   </div>
+
+  <app-recuperar-contrasena-dialog (recovered)="onPasswordRecovered($event)" />
 </main>

@@ -5,6 +5,7 @@ import { environment } from '../../../environments/environment';
 import {
   ActualizarReporteAdminDto,
   PaginatedReportesAdminDto,
+  PedidoAdminDetalleDto,
   ReporteAdminResponseDto,
   ReportesQuery,
 } from '../models/admin.models';
@@ -14,6 +15,7 @@ import { buildParams } from './admin-api.util';
 export class ReportesAdminService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiUrl}/admin/reportes`;
+  private readonly pedidosBase = `${environment.apiUrl}/admin/pedidos`;
 
   list(query: ReportesQuery): Observable<PaginatedReportesAdminDto> {
     return this.http.get<PaginatedReportesAdminDto>(this.base, { params: buildParams(query) });
@@ -21,5 +23,9 @@ export class ReportesAdminService {
 
   update(reporteId: string, body: ActualizarReporteAdminDto): Observable<ReporteAdminResponseDto> {
     return this.http.patch<ReporteAdminResponseDto>(`${this.base}/${reporteId}`, body);
+  }
+
+  getPedidoDetalle(pedidoId: string): Observable<PedidoAdminDetalleDto> {
+    return this.http.get<PedidoAdminDetalleDto>(`${this.pedidosBase}/${pedidoId}`);
   }
 }

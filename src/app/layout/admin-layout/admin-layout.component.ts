@@ -11,16 +11,24 @@ import {
 } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { MiCuentaDialogComponent } from './mi-cuenta-dialog.component';
 
 export interface AdminNavItem {
   label: string;
   route: string;
-  icon: 'dashboard' | 'reportes' | 'emprendimientos' | 'categorias' | 'documentos';
+  icon:
+    | 'dashboard'
+    | 'reportes'
+    | 'emprendimientos'
+    | 'resenas'
+    | 'categorias'
+    | 'documentos'
+    | 'usuarios';
 }
 
 @Component({
   selector: 'app-admin-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, MiCuentaDialogComponent],
   templateUrl: './admin-layout.component.html',
   styleUrl: './admin-layout.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -31,6 +39,7 @@ export class AdminLayoutComponent implements AfterViewInit, OnDestroy {
   private readonly mobileDrawer = viewChild<ElementRef<HTMLDialogElement>>('mobileDrawer');
   private readonly drawerScroller = viewChild<ElementRef<HTMLDivElement>>('drawerScroller');
   private readonly drawerSheet = viewChild<ElementRef<HTMLElement>>('drawerSheet');
+  private readonly miCuentaDialog = viewChild.required(MiCuentaDialogComponent);
 
   protected readonly currentUser = this.authService.currentUser;
   protected readonly drawerOpen = signal(false);
@@ -57,8 +66,10 @@ export class AdminLayoutComponent implements AfterViewInit, OnDestroy {
     { label: 'Dashboard', route: '/dashboard', icon: 'dashboard' },
     { label: 'Reportes', route: '/reportes', icon: 'reportes' },
     { label: 'Emprendimientos', route: '/emprendimientos', icon: 'emprendimientos' },
+    { label: 'Reseñas', route: '/resenas', icon: 'resenas' },
     { label: 'Categorías', route: '/categorias', icon: 'categorias' },
     { label: 'Documentos Legales', route: '/documentos-legales', icon: 'documentos' },
+    { label: 'Usuarios', route: '/usuarios', icon: 'usuarios' },
   ];
 
   private intersectionObserver: IntersectionObserver | null = null;
@@ -150,6 +161,10 @@ export class AdminLayoutComponent implements AfterViewInit, OnDestroy {
       event.preventDefault();
       this.closeDrawer();
     }
+  }
+
+  protected openMiCuenta(): void {
+    this.miCuentaDialog().open();
   }
 
   protected logout(): void {

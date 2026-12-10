@@ -5,8 +5,10 @@ import { environment } from '../../../environments/environment';
 import {
   CreateDocumentoLegalAdminDto,
   DocumentoLegalDto,
+  DocumentosLegalesAdminQuery,
   UpdateDocumentoLegalAdminDto,
 } from '../models/admin.models';
+import { buildParams } from './admin-api.util';
 
 /** Consulta y administración de documentos legales vigentes. */
 @Injectable({ providedIn: 'root' })
@@ -14,8 +16,10 @@ export class DocumentosLegalesService {
   private readonly http = inject(HttpClient);
   private readonly api = environment.apiUrl;
 
-  listar(): Observable<DocumentoLegalDto[]> {
-    return this.http.get<DocumentoLegalDto[]>(`${this.api}/catalogos/documentos-legales`);
+  listar(query?: DocumentosLegalesAdminQuery): Observable<DocumentoLegalDto[]> {
+    return this.http.get<DocumentoLegalDto[]>(`${this.api}/admin/documentos-legales`, {
+      params: buildParams(query ?? {}),
+    });
   }
 
   crear(body: CreateDocumentoLegalAdminDto): Observable<DocumentoLegalDto> {

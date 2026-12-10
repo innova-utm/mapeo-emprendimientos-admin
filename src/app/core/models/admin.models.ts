@@ -298,3 +298,305 @@ export const ESTADO_CATALOGO_CLASS: Record<EstadoCatalogo, string> = {
   activo: 'bg-emerald-50 text-emerald-800 ring-emerald-600/20',
   inactivo: 'bg-neutral-100 text-neutral-700 ring-neutral-500/20',
 };
+
+// ── Usuarios y seguridad (Bloque v1.1-A) ────────────────────────────────
+export const ROLES_USUARIO = ['consumidor', 'emprendedor', 'administrador'] as const;
+export type RolUsuario = (typeof ROLES_USUARIO)[number];
+
+export const ESTADOS_USUARIO = ['activo', 'suspendido', 'inactivo'] as const;
+export type EstadoUsuarioAdmin = (typeof ESTADOS_USUARIO)[number];
+export type EstadoUsuarioFiltro = EstadoUsuarioAdmin | 'eliminado';
+export type EstadoUsuarioOperativo = 'activo' | 'suspendido';
+
+export interface UsuarioAdminItemDto {
+  id: string;
+  nombres: string;
+  apellidos: string;
+  telefono: string;
+  telefonoVerificado: boolean;
+  correo: string | null;
+  correoVerificado: boolean;
+  estado: EstadoUsuarioAdmin;
+  rol: RolUsuario;
+  fechaCreacion: string;
+  fechaActualizacion: string | null;
+}
+
+export type PaginatedUsuariosAdminDto = Paginated<UsuarioAdminItemDto>;
+
+export interface UsuariosAdminQuery {
+  page?: number;
+  limit?: number;
+  rol?: RolUsuario;
+  estado?: EstadoUsuarioFiltro;
+  q?: string;
+}
+
+export interface CrearAdministradorDto {
+  /** máx. 100 */
+  nombres: string;
+  /** máx. 100 */
+  apellidos: string;
+  /** máx. 255 */
+  correo: string;
+  /** Teléfono en formato E.164 (ej. +593991112233) */
+  telefono: string;
+  /** mín. 8, máx. 128 */
+  contrasena: string;
+}
+
+export interface ActualizarEstadoUsuarioAdminDto {
+  estado: EstadoUsuarioOperativo;
+}
+
+export interface CambiarContrasenaAdminDto {
+  contrasenaActual: string;
+  /** mín. 8, máx. 128 */
+  nuevaContrasena: string;
+}
+
+export interface RecuperarContrasenaAdminDto {
+  /** máx. 255 */
+  correo: string;
+}
+
+export interface RestablecerContrasenaAdminDto {
+  /** máx. 255 */
+  correo: string;
+  /** Código de recuperación de 6 dígitos */
+  codigo: string;
+  /** mín. 8, máx. 128 */
+  nuevaContrasena: string;
+}
+
+export interface MensajeAuthDto {
+  mensaje: string;
+}
+
+export interface VerificacionCorreoSolicitadaDto {
+  expiraEnSegundos: number;
+  fechaExpiracion: string;
+  mensaje: string;
+}
+
+export interface ConfirmarCorreoDto {
+  /** Código de verificación de 6 dígitos */
+  codigo: string;
+}
+
+export const ROL_USUARIO_LABEL: Record<RolUsuario, string> = {
+  consumidor: 'Consumidor',
+  emprendedor: 'Emprendedor',
+  administrador: 'Administrador',
+};
+
+export const ROL_USUARIO_CLASS: Record<RolUsuario, string> = {
+  consumidor: 'bg-neutral-100 text-neutral-700 ring-neutral-500/20',
+  emprendedor: 'bg-sky-50 text-sky-800 ring-sky-600/20',
+  administrador: 'bg-primary-50 text-primary-800 ring-primary-600/20',
+};
+
+export const ESTADO_USUARIO_LABEL: Record<EstadoUsuarioAdmin, string> = {
+  activo: 'Activo',
+  suspendido: 'Suspendido',
+  inactivo: 'Inactivo',
+};
+
+export const ESTADO_USUARIO_CLASS: Record<EstadoUsuarioAdmin, string> = {
+  activo: 'bg-emerald-50 text-emerald-800 ring-emerald-600/20',
+  suspendido: 'bg-red-50 text-red-800 ring-red-600/20',
+  inactivo: 'bg-neutral-100 text-neutral-700 ring-neutral-500/20',
+};
+
+// ── Control Operativo Admin (Bloque v1.1-B) ─────────────────────────────
+export interface DocumentosLegalesAdminQuery {
+  estado?: EstadoCatalogo;
+  tipo?: string;
+}
+
+export interface CategoriaResumenDto {
+  id: string;
+  nombre: string;
+}
+
+export interface TitularEmprendimientoAdminDto {
+  id: string;
+  nombres: string;
+  apellidos: string;
+  nombreCompleto: string;
+  telefono: string;
+  correo: string | null;
+  estado: EstadoEmprendimiento;
+}
+
+export interface ImagenEmprendimientoResponseDto {
+  id: string;
+  url: string;
+  esPrincipal: boolean;
+  fechaCreacion: string;
+}
+
+export interface RedSocialResponseDto {
+  id: string;
+  plataforma: string;
+  url: string;
+}
+
+export interface TerritorioRefDto {
+  id: string;
+  nombre: string;
+}
+
+export interface UbicacionResumenDto {
+  id: string;
+  nombreSucursal?: string | null;
+  direccion: string;
+  referencia?: string | null;
+  horarioTexto?: string | null;
+  latitud: number;
+  longitud: number;
+  estado: EstadoCatalogo;
+  provincia: TerritorioRefDto;
+  canton: TerritorioRefDto;
+  parroquia?: TerritorioRefDto | null;
+}
+
+export interface ConteoProductosAdminDto {
+  activos: number;
+  inactivos: number;
+  total: number;
+}
+
+export interface EmprendimientoAdminDetalleDto {
+  id: string;
+  nombre: string;
+  slug: string;
+  descripcion?: string | null;
+  historia?: string | null;
+  telefonoWhatsapp: string;
+  estado: EstadoEmprendimiento;
+  categoria: CategoriaResumenDto;
+  titular: TitularEmprendimientoAdminDto;
+  imagenPrincipal?: string | null;
+  imagenes: ImagenEmprendimientoResponseDto[];
+  redesSociales: RedSocialResponseDto[];
+  ubicaciones: UbicacionResumenDto[];
+  conteoProductos: ConteoProductosAdminDto;
+  calificacionPromedio: number;
+  totalResenas: number;
+  ultimosReportes: ReporteAdminResponseDto[];
+  fechaCreacion: string;
+  fechaActualizacion?: string | null;
+}
+
+// ── Pedidos (auditoría admin) ───────────────────────────────────────────
+export const ESTADOS_PEDIDO = [
+  'nuevo',
+  'confirmado',
+  'preparando',
+  'entregado',
+  'cancelado',
+] as const;
+export type EstadoPedido = (typeof ESTADOS_PEDIDO)[number];
+
+export interface CompradorPedidoAdminDto {
+  id: string;
+  nombres: string;
+  apellidos: string;
+  nombreCompleto: string;
+  telefono: string;
+  correo: string | null;
+}
+
+export interface EmprendimientoPedidoAdminDto {
+  id: string;
+  nombreSnapshot: string;
+  whatsappSnapshot: string;
+  nombreActual: string;
+  slug: string;
+  estado: EstadoEmprendimiento;
+}
+
+export interface DetallePedidoItemAdminDto {
+  id: string;
+  presentacionId?: string | null;
+  nombreProducto: string;
+  nombrePresentacion: string;
+  requiereCotizacion: boolean;
+  precioUnitario?: number | null;
+  cantidad: number;
+}
+
+export interface PedidoAdminDetalleDto {
+  id: string;
+  codigoPedido: string;
+  estado: EstadoPedido;
+  comprador: CompradorPedidoAdminDto;
+  emprendimiento: EmprendimientoPedidoAdminDto;
+  notaComprador?: string | null;
+  totalReferencial?: number | null;
+  tieneItemsPorCotizar: boolean;
+  compradorConfirmoRecepcion: boolean;
+  fechaConfirmacionComprador?: string | null;
+  detalles: DetallePedidoItemAdminDto[];
+  fechaCreacion: string;
+  fechaActualizacion?: string | null;
+}
+
+export const ESTADO_PEDIDO_LABEL: Record<EstadoPedido, string> = {
+  nuevo: 'Nuevo',
+  confirmado: 'Confirmado',
+  preparando: 'Preparando',
+  entregado: 'Entregado',
+  cancelado: 'Cancelado',
+};
+
+export const ESTADO_PEDIDO_CLASS: Record<EstadoPedido, string> = {
+  nuevo: 'bg-sky-50 text-sky-800 ring-sky-600/20',
+  confirmado: 'bg-indigo-50 text-indigo-800 ring-indigo-600/20',
+  preparando: 'bg-amber-50 text-amber-800 ring-amber-600/20',
+  entregado: 'bg-emerald-50 text-emerald-800 ring-emerald-600/20',
+  cancelado: 'bg-red-50 text-red-800 ring-red-600/20',
+};
+
+// ── Reseñas (moderación UGC) ────────────────────────────────────────────
+export interface ResenaAdminItemDto {
+  id: string;
+  pedidoId: string;
+  usuarioId: string;
+  autorNombre: string;
+  emprendimientoId: string;
+  emprendimientoNombre: string;
+  valoracion: number;
+  comentario?: string | null;
+  estado: EstadoCatalogo;
+  motivoModeracion?: string | null;
+  fechaCreacion: string;
+  fechaActualizacion?: string | null;
+}
+
+export type PaginatedResenasAdminDto = Paginated<ResenaAdminItemDto>;
+
+export interface ResenasAdminQuery {
+  page?: number;
+  limit?: number;
+  emprendimientoId?: string;
+  estado?: EstadoCatalogo;
+  calificacion?: number;
+}
+
+export interface ActualizarEstadoResenaAdminDto {
+  estado: EstadoCatalogo;
+  /** máx. 1000 */
+  motivo?: string;
+}
+
+export const ESTADO_RESENA_LABEL: Record<EstadoCatalogo, string> = {
+  activo: 'Activa',
+  inactivo: 'Oculta',
+};
+
+export const ESTADO_RESENA_CLASS: Record<EstadoCatalogo, string> = {
+  activo: 'bg-emerald-50 text-emerald-800 ring-emerald-600/20',
+  inactivo: 'bg-red-50 text-red-800 ring-red-600/20',
+};

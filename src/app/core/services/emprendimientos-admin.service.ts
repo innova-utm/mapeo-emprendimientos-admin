@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
+  EmprendimientoAdminDetalleDto,
   EmprendimientosAdminQuery,
   ModeracionResponseDto,
   ModerarEmprendimientoDto,
@@ -19,6 +20,10 @@ export class EmprendimientosAdminService {
     return this.http.get<PaginatedEmprendimientosAdminDto>(this.base, {
       params: buildParams(query),
     });
+  }
+
+  getEmprendimientoDetalle(emprendimientoId: string): Observable<EmprendimientoAdminDetalleDto> {
+    return this.http.get<EmprendimientoAdminDetalleDto>(`${this.base}/${emprendimientoId}`);
   }
 
   moderar(

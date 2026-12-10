@@ -39,7 +39,19 @@ import { DocumentoLegalDialogComponent } from './documento-legal-dialog.componen
           </p>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <div>
+            <label for="doc-estado-filtro" class="visually-hidden">Filtrar documentos por estado</label>
+            <select
+              id="doc-estado-filtro"
+              (change)="setEstadoFiltro($any($event.target).value)"
+              class="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-700 focus:border-primary"
+            >
+              <option value="" [selected]="estadoFiltro() === ''">Estado: Todos</option>
+              <option value="activo" [selected]="estadoFiltro() === 'activo'">Activos</option>
+              <option value="inactivo" [selected]="estadoFiltro() === 'inactivo'">Inactivos</option>
+            </select>
+          </div>
           <button
             type="button"
             (click)="load()"
@@ -73,7 +85,11 @@ import { DocumentoLegalDialogComponent } from './documento-legal-dialog.componen
           </div>
         } @else if (items().length === 0 && !error()) {
           <div class="rounded-xl border border-dashed border-neutral-300 bg-white p-10 text-center text-sm text-neutral-600">
-            No hay documentos legales registrados todavía.
+            {{
+              estadoFiltro()
+                ? 'No hay documentos legales que coincidan con el estado seleccionado.'
+                : 'No hay documentos legales registrados todavía.'
+            }}
           </div>
         } @else if (items().length > 0) {
           <div
@@ -242,6 +258,7 @@ export class DocumentosLegalesComponent implements OnInit {
   protected readonly estadoClass = ESTADO_CATALOGO_CLASS;
 
   protected readonly items = signal<DocumentoLegalDto[]>([]);
+  protected readonly estadoFiltro = signal<EstadoCatalogo | ''>('');
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly togglingId = signal<string | null>(null);
@@ -259,11 +276,16 @@ export class DocumentosLegalesComponent implements OnInit {
     return /^https?:\/\//i.test(val.trim());
   }
 
+  protected setEstadoFiltro(value: string): void {
+    this.estadoFiltro.set(value as EstadoCatalogo | '');
+    this.load();
+  }
+
   protected load(): void {
     this.loading.set(true);
     this.error.set(null);
 
-    this.api.listar().subscribe({
+    this.api.listar({ estado: this.estadoFiltro() || undefined }).subscribe({
       next: (list) => {
         this.items.set(list);
         this.loading.set(false);
@@ -340,7 +362,11 @@ export class DocumentosLegalesComponent implements OnInit {
   }
 
   private upsertItem(item: DocumentoLegalDto): void {
+    const filtro = this.estadoFiltro();
     this.items.update((list) => {
+      if (filtro && item.estado !== filtro) {
+        return list.filter((d) => d.id !== item.id);
+      }
       const idx = list.findIndex((d) => d.id === item.id);
       return idx >= 0 ? list.map((d) => (d.id === item.id ? item : d)) : [item, ...list];
     });
